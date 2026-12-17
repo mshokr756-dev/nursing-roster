@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام روستر شيفتات التمريض الذكي</title>
+<style>
+  * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+  body { margin: 0; padding: 10px; background: #f1f5f9; color: #0f172a; font-size: 13px; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .header-bar { background: #0f172a; color: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .header-bar h1 { margin: 0; font-size: 16px; }
+  .header-bar small { color: #cbd5e1; font-size: 11px; display: block; margin-top: 2px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  select, input[type="text"] { padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px; background: #fff; color: #0f172a; }
+  button { padding: 7px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; color: #fff; background: #0f4c5c; }
+  button:active { opacity: 0.8; }
+  .btn-dark { background: #0f172a; }
+  .btn-green { background: #047857; }
+  .btn-blue { background: #1d4ed8; }
+  .btn-orange { background: #b45309; }
+  .btn-red { background: #b91c1c; }
+  .btn-gray { background: #475569; }
+  .btn-outline { background: #fff; color: #0f172a; border: 1px solid #64748b; }
+  .btn-sm { padding: 3px 6px; font-size: 11px; border-radius: 4px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 11px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 4px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 3px 7px; border-radius: 5px; }
+  .leg-box { width: 16px; height: 14px; border-radius: 3px; border: 1px solid #334155; display: inline-block; }
+
+  .meta-box { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px; background: #f8fafc; border: 2px solid #0f172a; border-radius: 8px; margin-bottom: 10px; }
+  .meta-right { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 220px; }
+  .meta-row { display: flex; align-items: center; gap: 6px; font-weight: bold; }
+  .meta-row input { flex: 1; max-width: 240px; }
+  .meta-title { font-size: 18px; font-weight: bold; color: #0f172a; white-space: nowrap; text-align: center; padding: 4px 12px; background: #e2e8f0; border-radius: 6px; border: 1px solid #94a3b8; }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #334155; border-radius: 6px; }
+  table { border-collapse: collapse; width: max-content; min-width: 100%; background: #fff; }
+  th, td { border: 1px solid #475569; text-align: center; padding: 4px 2px; min-width: 44px; height: 42px; font-size: 12px; vertical-align: middle; }
+  th { background: #e2e8f0; color: #0f172a; font-weight: bold; font-size: 11px; padding: 5px 2px; }
+  th.th-fri { background: #fecdd3; color: #881337; }
+  th.th-hol { background: #fed7aa; color: #7c2d12; }
+  th.sticky-col, td.sticky-col { position: sticky; right: 0; background: #fff; z-index: 2; min-width: 145px; max-width: 165px; text-align: right; padding: 4px 6px; border-left: 2px solid #0f172a; }
+  th.sticky-col { background: #cbd5e1; color: #0f172a; z-index: 3; text-align: center; }
+  .nurse-name { font-weight: bold; font-size: 12px; display: block; margin-bottom: 3px; }
+  .nurse-actions { display: flex; gap: 3px; flex-wrap: wrap; }
+
+  td.cell { cursor: pointer; font-weight: bold; user-select: none; }
+  td.cell:hover { outline: 2px solid #0f172a; outline-offset: -2px; }
+
+  .c-L { background: #93c5fd !important; color: #0f172a !important; border-color: #1d4ed8 !important; }
+  .c-N { background: #e879f9 !important; color: #1e1b4b !important; border-color: #86198f !important; }
+  .c-M { background: #6ee7b7 !important; color: #052e16 !important; border-color: #047857 !important; }
+  .c-E { background: #fcd34d !important; color: #451a03 !important; border-color: #b45309 !important; }
+  .c-R { background: #e2e8f0 !important; color: #0f172a !important; border-color: #475569 !important; font-size: 10px !important; white-space: nowrap; }
+
+  .c-HATCH {
+    background: repeating-linear-gradient(
+      0deg,
+      #64748b,
+      #64748b 1.5px,
+      #f1f5f9 1.5px,
+      #f1f5f9 4.5px
+    ) !important;
+    color: transparent !important;
+  }
+
+  .stat-col { background: #f8fafc; font-weight: bold; font-size: 11px; min-width: 52px; }
+
+  .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.65); z-index: 999; align-items: center; justify-content: center; padding: 10px; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 10px; padding: 14px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; border: 2px solid #0f172a; }
+  .modal-box h3 { margin: 0 0 10px 0; font-size: 15px; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; }
+  .grid-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+  .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; }
+  .day-chip { padding: 7px 2px; border: 1px solid #94a3b8; border-radius: 5px; background: #f8fafc; color: #0f172a; font-weight: bold; cursor: pointer; text-align: center; font-size: 12px; }
+  .day-chip.active { background: #9a3412; color: #fff; border-color: #7c2d12; }
+  .wk-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #e2e8f0; }
+
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: bold; z-index: 2000; display: none; }
+
+  body.print-rotated {
+    padding: 0;
+    margin: 0;
+  }
+
+  @media print {
+    html, body {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow: visible !important;
+      background: #fff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .no-print { display: none !important; }
+    .print-stage {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+      transform: none !important;
+      display: block !important;
+    }
+    .card {
+      width: 100% !important;
+      max-width: 100% !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
+    }
+    .table-wrap {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow: visible !important;
+      border: none !important;
+    }
+    table {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      table-layout: fixed !important;
+      border-collapse: collapse !important;
+    }
+    th, td {
+      min-width: 0 !important;
+      width: auto !important;
+      font-size: 7.5px !important;
+      height: 22px !important;
+      padding: 1px !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    th.sticky-col, td.sticky-col {
+      position: static !important;
+      width: 82px !important;
+      min-width: 82px !important;
+      max-width: 82px !important;
+      font-size: 7.5px !important;
+      text-align: right !important;
+      word-wrap: break-word;
+    }
+    .stat-col {
+      min-width: 30px !important;
+      width: 30px !important;
+      font-size: 7.5px !important;
+    }
+    .nurse-actions { display: none !important; }
+    .meta-box {
+      border: 1px solid #000 !important;
+      padding: 3px 6px !important;
+      margin-bottom: 4px !important;
+    }
+    .meta-title {
+      font-size: 12px !important;
+      padding: 2px 8px !important;
+    }
+    .meta-row {
+      font-size: 10px !important;
+    }
+    .meta-row input {
+      border: none !important;
+      background: transparent !important;
+      font-weight: bold !important;
+      font-size: 10px !important;
+    }
+  }
+
+  tr.sum-row td {
+    background: #f8fafc !important;
+    font-weight: bold !important;
+    font-size: 11px !important;
+    color: #0f172a !important;
+    height: 30px;
+  }
+  tr.sum-row td.sticky-col {
+    background: #e2e8f0 !important;
+    text-align: center !important;
+    font-size: 11px !important;
+  }
+
+  .carry-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .carry-box h4 {
+    margin: 0 0 4px 0;
+    font-size: 13px;
+    color: #0f172a;
+  }
+  .carry-item {
+    margin: 2px 0;
+  }
+
+  .sig-row {
+    width: 100%;
+    margin-top: 12px;
+    margin-bottom: 46px;
+    padding: 8px 4px 32px 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-weight: bold;
+    font-size: 13px;
+    color: #0f172a;
+    border-bottom: none;
+  }
+  .sig-col {
+    flex: 1;
+  }
+  .sig-right { text-align: right; }
+  .sig-center { text-align: center; }
+  .sig-left { text-align: left; }
+
+  @media print {
+    tr.sum-row td {
+      height: 20px !important;
+      font-size: 8px !important;
+    }
+    tr.sum-row td.sticky-col {
+      font-size: 8px !important;
+    }
+    .carry-box {
+      margin-top: 6px;
+      padding: 5px 8px;
+      font-size: 9px;
+      line-height: 1.45;
+      border: 1px solid #334155;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .carry-box h4 {
+      font-size: 9.5px;
+      margin-bottom: 2px;
+    }
+    .sig-row {
+      width: 100%;
+      margin-top: 8px;
+      margin-bottom: 26px;
+      padding: 4px 2px 24px 2px;
+      font-size: 10px;
+      border-bottom: none;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+</style>
+<style id="dynamicPageStyle">@media print { @page { size: A4 landscape; margin: 4mm; } }</style>
+</head>
+<body>
+
+<div class="card no-print">
+  <div class="header-bar">
+    <div>
+      <h1>نظام روستر شيفتات التمريض الذكي</h1>
+      <small>نظام الرغبات + ترحيل الراحات (FIFO) + الإجازات الرسمية + النمط الأسبوعي</small>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <label style="font-size:12px;">الشهر:</label>
+      <select id="selMonth">
+        <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+        <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+        <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+      </select>
+      <label style="font-size:12px;">السنة:</label>
+      <select id="selYear">
+        <option value="2025">2025</option><option value="2026">2026</option>
+        <option value="2027" selected>2027</option><option value="2028">2028</option>
+        <option value="2029">2029</option><option value="2030">2030</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnAddNurse" type="button" class="btn-dark">+ إضافة ممرض</button>
+    <button id="btnHolidays" type="button" class="btn-orange">الإجازات الحكومية</button>
+    <button id="btnWeekly" type="button" class="btn-green">تكرار نمط أسبوعي</button>
+    <button id="btnPrint" type="button" class="btn-blue">طباعة / حفظ PDF</button>
+    <button id="btnRotatePrint" type="button" class="btn-outline">تدوير للطباعة الطولية: مفعل</button>
+    <button id="btnCsv" type="button" class="btn-green">تصدير Excel (.csv)</button>
+    <button id="btnDoc" type="button" class="btn-blue">تصدير Word (.doc)</button>
+    <button id="btnReset" type="button" class="btn-gray">إعادة ضبط الأمثلة</button>
+  </div>
+
+  <div class="legend">
+    <span class="leg-item"><span class="leg-box c-L"></span> ل = لونج (12س)</span>
+    <span class="leg-item"><span class="leg-box c-N"></span> س = سهر (12س)</span>
+    <span class="leg-item"><span class="leg-box c-M"></span> ص = صبح (6س)</span>
+    <span class="leg-item"><span class="leg-box c-E"></span> ن = نبطشية (6س)</span>
+    <span class="leg-item"><span class="leg-box c-R"></span> ر يوم/شهر = راحة</span>
+    <span class="leg-item"><span class="leg-box c-HATCH"></span> جمعة / إجازة حكومية</span>
+  </div>
+</div>
+
+<div class="print-stage" id="printStage">
+<div class="card">
+  <div class="meta-box">
+    <div class="meta-right">
+      <div class="meta-row">مستشفى: <input type="text" id="inpHospital" placeholder="اكتب اسم المستشفى..."></div>
+      <div class="meta-row">قسم: <input type="text" id="inpDept" placeholder="اكتب اسم القسم..."></div>
+    </div>
+    <div class="meta-title" id="rosterTitle">روستر شهر 1 / 2027</div>
+  </div>
+
+  <div class="table-wrap" id="tableContainer"></div>
+  <div class="sig-row" id="sigSection">
+    <div class="sig-col sig-right">مشرفة القسم</div>
+    <div class="sig-col sig-center">رئيسة القطاع</div>
+    <div class="sig-col sig-left">رئيسة التمريض</div>
+  </div>
+  <div class="carry-box" id="carrySection"></div>
+</div>
+</div>
+
+<div class="modal-bg" id="mAddNurse">
+  <div class="modal-box">
+    <h3>إضافة ممرض جديد</h3>
+    <label style="display:block; margin-bottom:4px; font-weight:bold;">اسم الممرض:</label>
+    <input type="text" id="newNurseName" style="width:100%; margin-bottom:10px;" placeholder="مثال: محمد حسن">
+    <label style="display:block; margin-bottom:4px; font-weight:bold;">راحات مرحلة من الشهر السابق (اختياري، مفصولة بفاصلة):</label>
+    <input type="text" id="newNurseCarry" style="width:100%; margin-bottom:12px;" placeholder="مثال: 30/12, 31/12">
+    <div style="display:flex; gap:6px; justify-content:flex-end;">
+      <button type="button" class="btn-outline" id="btnCancelAdd">إلغاء</button>
+      <button type="button" class="btn-green" id="btnConfirmAdd">إضافة</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="mEditNurse">
+  <div class="modal-box">
+    <h3>تعديل بيانات الممرض</h3>
+    <label style="display:block; margin-bottom:4px; font-weight:bold;">اسم الممرض:</label>
+    <input type="text" id="editNurseName" style="width:100%; margin-bottom:10px;" placeholder="اكتب الاسم الجديد...">
+    <label style="display:block; margin-bottom:4px; font-weight:bold;">راحات مرحلة من الشهر السابق (مفصولة بفاصلة):</label>
+    <input type="text" id="editNurseCarry" style="width:100%; margin-bottom:12px;" placeholder="مثال: 30/12, 31/12">
+    <div style="display:flex; gap:6px; justify-content:flex-end;">
+      <button type="button" class="btn-outline" id="btnCancelEdit">إلغاء</button>
+      <button type="button" class="btn-blue" id="btnConfirmEdit">حفظ التعديل</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="mCell">
+  <div class="modal-box">
+    <h3 id="cellTitle">تعديل اليوم</h3>
+    <div class="grid-btns">
+      <button type="button" class="c-L" style="border:2px solid #1d4ed8;" id="btnShiftL">لونج (ل - 12س)</button>
+      <button type="button" class="c-N" style="border:2px solid #a21caf;" id="btnShiftN">سهر (س - 12س)</button>
+      <button type="button" class="c-M" style="border:2px solid #059669;" id="btnShiftM">صبح (ص - 6س)</button>
+      <button type="button" class="c-E" style="border:2px solid #d97706;" id="btnShiftE">نبطشية (ن - 6س)</button>
+      <button type="button" class="btn-outline" id="btnShiftClear">مسح / تلقائي</button>
+      <button type="button" class="btn-red" id="btnClearManualRest">إلغاء راحة يدوية</button>
+    </div>
+    <hr style="border:none; border-top:1px solid #cbd5e1; margin:10px 0;">
+    <label style="display:block; font-weight:bold; margin-bottom:4px;">أو تثبيت راحة يدوية بتاريخ معين (مثال: 30/12):</label>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="inpManualRest" style="flex:1;" placeholder="مثال: 4/1 أو 30/12">
+      <button type="button" class="btn-dark" id="btnApplyManualRest">تثبيت راحة</button>
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn-outline" id="btnCloseCell">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="mHolidays">
+  <div class="modal-box">
+    <h3>تحديد الإجازات الحكومية والرسمية</h3>
+    <p style="font-size:11px; color:#475569; margin-top:0;">اضغط على رقم اليوم لتحويله لإجازة حكومية (تُظلل بخطوط أفقية وتُعامل نفس معاملة يوم الجمعة).</p>
+    <div class="days-grid" id="holDaysGrid"></div>
+    <div style="display:flex; gap:6px; justify-content:flex-end;">
+      <button type="button" class="btn-red" id="btnClearHol">مسح الكل</button>
+      <button type="button" class="btn-dark" id="btnCloseHol">حفظ وإغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="mWeekly">
+  <div class="modal-box">
+    <h3 id="wkTitle">تكرار نمط أسبوعي على الشهر كله</h3>
+    <div style="margin-bottom:8px;" id="wkNursePickerWrap">
+      <label style="font-weight:bold;">اختر الممرض:</label>
+      <select id="wkNurseSelect" style="width:100%; margin-top:4px;"></select>
+    </div>
+    <div id="wkDaysRows"></div>
+    <label style="display:flex; align-items:center; gap:6px; margin:10px 0; font-size:12px;">
+      <input type="checkbox" id="wkKeepManual"> الاحتفاظ بالأيام المعدلة يدوياً سابقاً
+    </label>
+    <div style="display:flex; gap:6px; justify-content:flex-end;">
+      <button type="button" class="btn-outline" id="btnCloseWeekly">إلغاء</button>
+      <button type="button" class="btn-green" id="btnApplyWeekly">تطبيق على الشهر كله</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var STORE_KEY = 'nursing_roster_v14_es5';
+var DAY_NAMES = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+var WK_ORDER = [6, 0, 1, 2, 3, 4, 5];
+var SHIFT_TXT = { L: 'ل', N: 'س', M: 'ص', E: 'ن' };
+var SHIFT_HRS = { L: 12, N: 12, M: 6, E: 6 };
+
+var state = null;
+var curNurseId = null;
+var editNurseId = null;
+var curDay = null;
+var wkTargetNurseId = null;
+
+function toast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.innerText = msg;
+  t.style.display = 'block';
+  setTimeout(function() { t.style.display = 'none'; }, 2400);
+}
+
+function safeSave() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function safeLoad() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return null;
+}
+
+function defaultState() {
+  return {
+    month: 1,
+    year: 2027,
+    hospital: '',
+    dept: '',
+    holidays: {},
+    nurses: [
+      { id: 1, name: 'أحمد محمود', shifts: { 7: 'L', 8: 'L', 10: 'M', 11: 'M' }, manualRests: {}, carry: [] },
+      { id: 2, name: 'سارة علي', shifts: { 4: 'L', 10: 'N' }, manualRests: {}, carry: [] },
+      { id: 3, name: 'يوسف طارق', shifts: { 3: 'N', 5: 'N', 7: 'N', 10: 'N', 12: 'N', 14: 'N' }, manualRests: {}, carry: [] }
+    ]
+  };
+}
+
+function getDaysInMonth(m, y) {
+  return new Date(y, m, 0).getDate();
+}
+
+function getDayOfWeek(y, m, d) {
+  return new Date(y, m - 1, d).getDay();
+}
+
+function isOffDay(d) {
+  return getDayOfWeek(state.year, state.month, d) === 5 || !!(state.holidays && state.holidays[d]);
+}
+
+function calcNurse(nurse) {
+  var days = getDaysInMonth(state.month, state.year);
+  var out = {};
+  var queue = [];
+  var i, d, s, off, dow;
+
+  if (nurse.carry && nurse.carry.length) {
+    for (i = 0; i < nurse.carry.length; i++) {
+      if (nurse.carry[i]) queue.push(nurse.carry[i]);
+    }
+  }
+
+  var lastShiftDay = 0;
+  for (d = 1; d <= days; d++) {
+    if (nurse.shifts && nurse.shifts[d]) lastShiftDay = d;
+  }
+
+  var autoNext = false;
+
+  for (d = 1; d <= days; d++) {
+    dow = getDayOfWeek(state.year, state.month, d);
+    off = isOffDay(d);
+    s = (nurse.shifts && nurse.shifts[d]) ? nurse.shifts[d] : '';
+    var mRest = (nurse.manualRests && nurse.manualRests[d]) ? nurse.manualRests[d] : '';
+
+    if (s) {
+      out[d] = { type: 'shift', code: s, auto: false };
+      autoNext = false;
+
+      var label = d + '/' + state.month;
+      if (s === 'L' || s === 'N') {
+        if (off) {
+          queue.push(label);
+          queue.push(label);
+        } else {
+          queue.push(label);
+        }
+      } else if (s === 'M' || s === 'E') {
+        if (off) {
+          queue.push(label);
+        } else if (queue.length === 0) {
+          autoNext = true;
+        }
+      }
+      continue;
+    }
+
+    if (mRest) {
+      out[d] = { type: 'rest', label: mRest, manual: true };
+      autoNext = false;
+      continue;
+    }
+
+    if (off) {
+      out[d] = { type: 'hatch' };
+      continue;
+    }
+
+    if (queue.length > 0) {
+      out[d] = { type: 'rest', label: queue.shift(), manual: false };
+      autoNext = false;
+      continue;
+    }
+
+    if (autoNext || (lastShiftDay > d)) {
+      out[d] = { type: 'shift', code: 'M', auto: true };
+      autoNext = false;
+      continue;
+    }
+
+    out[d] = { type: 'empty' };
+  }
+
+  return out;
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function getCarryOverInfo(nurse) {
+  var days = getDaysInMonth(state.month, state.year);
+  var res = calcNurse(nurse);
+  var remaining = [];
+  var lastEarnedSource = '';
+  var d, c, off, s;
+
+  for (d = 1; d <= days; d++) {
+    off = isOffDay(d);
+    s = (nurse.shifts && nurse.shifts[d]) ? nurse.shifts[d] : '';
+    if (s) {
+      var lbl = d + '/' + state.month;
+      if (s === 'L' || s === 'N') {
+        remaining.push(lbl);
+        if (off) remaining.push(lbl);
+        lastEarnedSource = lbl;
+      } else if ((s === 'M' || s === 'E') && off) {
+        remaining.push(lbl);
+        lastEarnedSource = lbl;
+      }
+    }
+    c = res[d];
+    if (c && c.type === 'rest' && !c.manual) {
+      remaining.shift();
+    }
+  }
+
+  if (!remaining.length) return null;
+
+  var grouped = [];
+  var i, item, found;
+  for (i = 0; i < remaining.length; i++) {
+    item = remaining[i];
+    found = null;
+    for (var j = 0; j < grouped.length; j++) {
+      if (grouped[j].date === item) { found = grouped[j]; break; }
+    }
+    if (found) found.count++;
+    else grouped.push({ date: item, count: 1 });
+  }
+
+  var parts = [];
+  for (i = 0; i < grouped.length; i++) {
+    var g = grouped[i];
+    var word = (g.count === 1) ? '1 يوم راحة' : (g.count === 2 ? '2 يومين راحة' : (g.count + ' أيام راحة'));
+    parts.push(word + ' عن تاريخ ' + g.date);
+  }
+
+  return {
+    name: nurse.name,
+    summaryText: parts.join(' + '),
+    lastSource: lastEarnedSource || remaining[remaining.length - 1]
+  };
+}
+
+function renderCarryOverSection() {
+  var box = document.getElementById('carrySection');
+  if (!box) return;
+  var items = [];
+  for (var i = 0; i < state.nurses.length; i++) {
+    var info = getCarryOverInfo(state.nurses[i]);
+    if (info) items.push(info);
+  }
+
+  var html = '<h4>راحات هتترحل للشهر الجاي:</h4>';
+  if (!items.length) {
+    html += '<div class="carry-item" style="color:#475569;">لا توجد راحات مرحلة للشهر القادم حالياً.</div>';
+  } else {
+    for (var k = 0; k < items.length; k++) {
+      html += '<div class="carry-item"><strong>' + esc(items[k].name) + ':</strong> ' + esc(items[k].summaryText) + '</div>';
+    }
+  }
+  box.innerHTML = html;
+}
+
+function render() {
+  var days = getDaysInMonth(state.month, state.year);
+  var titleEl = document.getElementById('rosterTitle');
+  if (titleEl) titleEl.innerText = 'روستر شهر ' + state.month + ' / ' + state.year;
+
+  var dailyM = {};
+  var dailyL = {};
+  var dailyN = {};
+  var d, dow, cls;
+
+  for (d = 1; d <= days; d++) {
+    dailyM[d] = 0;
+    dailyL[d] = 0;
+    dailyN[d] = 0;
+  }
+
+  var html = '<table><thead><tr><th class="sticky-col">اسم الممرض</th>';
+  for (d = 1; d <= days; d++) {
+    dow = getDayOfWeek(state.year, state.month, d);
+    cls = (state.holidays && state.holidays[d]) ? 'th-hol' : (dow === 5 ? 'th-fri' : '');
+    html += '<th class="' + cls + '">' + DAY_NAMES[dow] + '<br>' + d + '</th>';
+  }
+  html += '<th class="stat-col">الساعات</th></tr></thead><tbody>';
+
+  for (var i = 0; i < state.nurses.length; i++) {
+    var n = state.nurses[i];
+    var res = calcNurse(n);
+    var totalH = 0;
+
+    html += '<tr><td class="sticky-col">';
+    html += '<span class="nurse-name">' + esc(n.name) + '</span>';
+    html += '<div class="nurse-actions no-print">';
+    html += '<button type="button" class="btn-blue btn-sm js-edit-nurse" data-nid="' + n.id + '">تعديل</button>';
+    html += '<button type="button" class="btn-green btn-sm js-wk-nurse" data-nid="' + n.id + '">نمط أسبوعي</button>';
+    html += '<button type="button" class="btn-red btn-sm js-del-nurse" data-nid="' + n.id + '">حذف</button>';
+    html += '</div></td>';
+
+    for (d = 1; d <= days; d++) {
+      var c = res[d];
+      var attr = ' class="cell js-cell" data-nid="' + n.id + '" data-day="' + d + '"';
+      if (c.type === 'shift') {
+        totalH += SHIFT_HRS[c.code] || 0;
+        if (c.code === 'M') dailyM[d]++;
+        else if (c.code === 'L' || c.code === 'E') dailyL[d]++;
+        else if (c.code === 'N') dailyN[d]++;
+        html += '<td class="cell js-cell c-' + c.code + '" data-nid="' + n.id + '" data-day="' + d + '">' + SHIFT_TXT[c.code] + '</td>';
+      } else if (c.type === 'rest') {
+        html += '<td class="cell js-cell c-R" data-nid="' + n.id + '" data-day="' + d + '">ر ' + esc(c.label) + '</td>';
+      } else if (c.type === 'hatch') {
+        html += '<td class="cell js-cell c-HATCH" data-nid="' + n.id + '" data-day="' + d + '"></td>';
+      } else {
+        html += '<td' + attr + '></td>';
+      }
+    }
+
+    html += '<td class="stat-col">' + totalH + '</td></tr>';
+  }
+
+  var sumRows = [
+    { label: 'صبح', map: dailyM },
+    { label: 'لونج', map: dailyL },
+    { label: 'سهر', map: dailyN }
+  ];
+
+  for (var sIdx = 0; sIdx < sumRows.length; sIdx++) {
+    var sr = sumRows[sIdx];
+    var rowTotal = 0;
+    html += '<tr class="sum-row"><td class="sticky-col">' + sr.label + '</td>';
+    for (d = 1; d <= days; d++) {
+      var val = sr.map[d] || 0;
+      rowTotal += val;
+      html += '<td>' + val + '</td>';
+    }
+    html += '<td class="stat-col">' + rowTotal + '</td></tr>';
+  }
+
+  html += '</tbody></table>';
+  var container = document.getElementById('tableContainer');
+  if (container) container.innerHTML = html;
+  renderCarryOverSection();
+}
+
+function openModal(id) {
+  var el = document.getElementById(id);
+  if (el) el.className = 'modal-bg open';
+}
+
+function closeModal(id) {
+  var el = document.getElementById(id);
+  if (el) el.className = 'modal-bg';
+}
+
+function getNurse(id) {
+  for (var i = 0; i < state.nurses.length; i++) {
+    if (String(state.nurses[i].id) === String(id)) return state.nurses[i];
+  }
+  return null;
+}
+
+function openAddNurse() {
+  document.getElementById('newNurseName').value = '';
+  document.getElementById('newNurseCarry').value = '';
+  openModal('mAddNurse');
+}
+
+function confirmAddNurse() {
+  var name = document.getElementById('newNurseName').value.trim();
+  if (!name) { toast('اكتب اسم الممرض أولاً'); return; }
+  var carryRaw = document.getElementById('newNurseCarry').value.trim();
+  var carry = carryRaw ? carryRaw.split(/[,،]+/).map(function(x){ return x.trim(); }).filter(Boolean) : [];
+  state.nurses.push({ id: Date.now(), name: name, shifts: {}, manualRests: {}, carry: carry });
+  safeSave();
+  closeModal('mAddNurse');
+  render();
+  toast('تمت إضافة ' + name);
+}
+
+function openEditNurse(id) {
+  var n = getNurse(id);
+  if (!n) return;
+  editNurseId = n.id;
+  document.getElementById('editNurseName').value = n.name || '';
+  document.getElementById('editNurseCarry').value = (n.carry && n.carry.length) ? n.carry.join(', ') : '';
+  openModal('mEditNurse');
+  setTimeout(function() {
+    var inp = document.getElementById('editNurseName');
+    if (inp) { inp.focus(); inp.select(); }
+  }, 50);
+}
+
+function confirmEditNurse() {
+  var n = getNurse(editNurseId);
+  if (!n) return;
+  var name = document.getElementById('editNurseName').value.trim();
+  if (!name) { toast('اكتب اسم الممرض أولاً'); return; }
+  var carryRaw = document.getElementById('editNurseCarry').value.trim();
+  var carry = carryRaw ? carryRaw.split(/[,،]+/).map(function(x){ return x.trim(); }).filter(Boolean) : [];
+  n.name = name;
+  n.carry = carry;
+  safeSave();
+  closeModal('mEditNurse');
+  render();
+  toast('تم تعديل بيانات ' + name);
+}
+
+function delNurse(id) {
+  if (!confirm('حذف هذا الممرض من الروستر؟')) return;
+  state.nurses = state.nurses.filter(function(n){ return String(n.id) !== String(id); });
+  safeSave();
+  render();
+}
+
+function openCell(nid, d) {
+  curNurseId = nid;
+  curDay = parseInt(d, 10);
+  var n = getNurse(nid);
+  if (!n) return;
+  document.getElementById('cellTitle').innerText = n.name + ' - يوم ' + curDay + '/' + state.month;
+  document.getElementById('inpManualRest').value = (n.manualRests && n.manualRests[curDay]) ? n.manualRests[curDay] : '';
+  openModal('mCell');
+}
+
+function setCellShift(code) {
+  var n = getNurse(curNurseId);
+  if (!n) return;
+  if (code) {
+    n.shifts[curDay] = code;
+    if (n.manualRests) delete n.manualRests[curDay];
+  } else {
+    delete n.shifts[curDay];
+  }
+  safeSave();
+  closeModal('mCell');
+  render();
+}
+
+function applyManualRest() {
+  var val = document.getElementById('inpManualRest').value.trim();
+  if (!val) { toast('اكتب تاريخ الشيفت المستحق مثل 4/1'); return; }
+  var n = getNurse(curNurseId);
+  if (!n) return;
+  delete n.shifts[curDay];
+  if (!n.manualRests) n.manualRests = {};
+  n.manualRests[curDay] = val;
+  safeSave();
+  closeModal('mCell');
+  render();
+}
+
+function clearManualRest() {
+  var n = getNurse(curNurseId);
+  if (!n) return;
+  if (n.manualRests) delete n.manualRests[curDay];
+  safeSave();
+  closeModal('mCell');
+  render();
+}
+
+function renderHolidaysGrid() {
+  var days = getDaysInMonth(state.month, state.year);
+  var html = '';
+  for (var d = 1; d <= days; d++) {
+    var active = (state.holidays && state.holidays[d]) ? 'active' : '';
+    html += '<div class="day-chip js-hol-day ' + active + '" data-day="' + d + '">' + d + '</div>';
+  }
+  document.getElementById('holDaysGrid').innerHTML = html;
+}
+
+function openHolidays() {
+  renderHolidaysGrid();
+  openModal('mHolidays');
+}
+
+function toggleHol(d) {
+  if (!state.holidays) state.holidays = {};
+  if (state.holidays[d]) delete state.holidays[d];
+  else state.holidays[d] = true;
+  safeSave();
+  renderHolidaysGrid();
+  render();
+}
+
+function clearHolidays() {
+  state.holidays = {};
+  safeSave();
+  renderHolidaysGrid();
+  render();
+}
+
+function buildWeeklyRows() {
+  var html = '';
+  for (var i = 0; i < WK_ORDER.length; i++) {
+    var dow = WK_ORDER[i];
+    html += '<div class="wk-row"><strong>' + DAY_NAMES[dow] + '</strong>';
+    html += '<select id="wk_d_' + dow + '">';
+    html += '<option value="">-- بدون شيفت محدد --</option>';
+    html += '<option value="L">لونج (ل - 12س)</option>';
+    html += '<option value="N">سهر (س - 12س)</option>';
+    html += '<option value="M">صبح (ص - 6س)</option>';
+    html += '<option value="E">نبطشية (ن - 6س)</option>';
+    html += '</select></div>';
+  }
+  document.getElementById('wkDaysRows').innerHTML = html;
+}
+
+function openWeeklyPicker() {
+  if (!state.nurses.length) { toast('أضف ممرضاً أولاً'); return; }
+  wkTargetNurseId = null;
+  var sel = document.getElementById('wkNurseSelect');
+  sel.innerHTML = '';
+  for (var i = 0; i < state.nurses.length; i++) {
+    var opt = document.createElement('option');
+    opt.value = String(state.nurses[i].id);
+    opt.innerText = state.nurses[i].name;
+    sel.appendChild(opt);
+  }
+  document.getElementById('wkNursePickerWrap').style.display = 'block';
+  document.getElementById('wkTitle').innerText = 'تكرار نمط أسبوعي على الشهر كله';
+  buildWeeklyRows();
+  openModal('mWeekly');
+}
+
+function openWeeklyFor(nid) {
+  wkTargetNurseId = nid;
+  var n = getNurse(nid);
+  if (!n) return;
+  document.getElementById('wkNursePickerWrap').style.display = 'none';
+  document.getElementById('wkTitle').innerText = 'نمط أسبوعي: ' + n.name;
+  buildWeeklyRows();
+  openModal('mWeekly');
+}
+
+function applyWeeklyPattern() {
+  var nid = wkTargetNurseId || document.getElementById('wkNurseSelect').value;
+  var n = getNurse(nid);
+  if (!n) return;
+  var keep = document.getElementById('wkKeepManual').checked;
+  var days = getDaysInMonth(state.month, state.year);
+  var pat = {};
+  for (var i = 0; i < WK_ORDER.length; i++) {
+    var dow = WK_ORDER[i];
+    pat[dow] = document.getElementById('wk_d_' + dow).value;
+  }
+  if (!keep) n.shifts = {};
+  for (var d = 1; d <= days; d++) {
+    var wd = getDayOfWeek(state.year, state.month, d);
+    if (pat[wd]) {
+      if (!keep || !n.shifts[d]) n.shifts[d] = pat[wd];
+    }
+  }
+  safeSave();
+  closeModal('mWeekly');
+  render();
+  toast('تم تطبيق النمط الأسبوعي على الشهر كله');
+}
+
+function resetSamples() {
+  if (!confirm('هل تريد إعادة ضبط الجدول للأمثلة الافتراضية؟')) return;
+  state = defaultState();
+  safeSave();
+  syncInputsFromState();
+  render();
+  toast('تمت إعادة الضبط');
+}
+
+function downloadFile(content, filename, mime) {
+  try {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 300);
+    toast('جاري تحميل ' + filename);
+  } catch (e) {
+    toast('تعذر التحميل المباشر في هذا المتصفح');
+  }
+}
+
+function exportExcel() {
+  var days = getDaysInMonth(state.month, state.year);
+  var rows = [];
+  rows.push(['روستر شهر ' + state.month + ' / ' + state.year, 'مستشفى: ' + (state.hospital || ''), 'قسم: ' + (state.dept || '')]);
+  var h = ['اسم الممرض'];
+  var d, dow;
+  for (d = 1; d <= days; d++) {
+    dow = getDayOfWeek(state.year, state.month, d);
+    h.push(DAY_NAMES[dow] + ' ' + d);
+  }
+  h.push('الساعات');
+  rows.push(h);
+
+  for (var i = 0; i < state.nurses.length; i++) {
+    var n = state.nurses[i];
+    var res = calcNurse(n);
+    var r = [n.name], tH = 0, tR = 0;
+    for (d = 1; d <= days; d++) {
+      var c = res[d];
+      if (c.type === 'shift') { tH += SHIFT_HRS[c.code] || 0; r.push(SHIFT_TXT[c.code]); }
+      else if (c.type === 'rest') { tR++; r.push('ر ' + c.label); }
+      else if (c.type === 'hatch') { r.push('إجازة'); }
+      else { r.push(''); }
+    }
+    r.push(tH);
+    rows.push(r);
+  }
+
+  var csv = '\uFEFF' + rows.map(function(row) {
+    return row.map(function(cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
+  }).join('\r\n');
+
+  downloadFile(csv, 'roster_' + state.month + '_' + state.year + '.csv', 'text/csv;charset=utf-8;');
+}
+
+function exportWord() {
+  var days = getDaysInMonth(state.month, state.year);
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl"><head><meta charset="utf-8">';
+  html += '<style>@page{size:A4 landscape;margin:8mm;}body{font-family:Tahoma,Arial;}table{border-collapse:collapse;width:100%;font-size:10px;}th,td{border:1px solid #333;padding:3px;text-align:center;}</style></head><body>';
+  html += '<h2 style="text-align:center;">روستر شهر ' + state.month + ' / ' + state.year + '</h2>';
+  html += '<p><b>مستشفى:</b> ' + esc(state.hospital) + ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>قسم:</b> ' + esc(state.dept) + '</p>';
+  html += '<table><tr><th>اسم الممرض</th>';
+  var d, dow;
+  for (d = 1; d <= days; d++) {
+    dow = getDayOfWeek(state.year, state.month, d);
+    html += '<th style="background:#0f172a;color:#fff;">' + DAY_NAMES[dow] + '<br>' + d + '</th>';
+  }
+  html += '<th>الساعات</th></tr>';
+  for (var i = 0; i < state.nurses.length; i++) {
+    var n = state.nurses[i], res = calcNurse(n), tH = 0, tR = 0;
+    html += '<tr><td style="text-align:right;font-weight:bold;">' + esc(n.name) + '</td>';
+    for (d = 1; d <= days; d++) {
+      var c = res[d];
+      if (c.type === 'shift') {
+        tH += SHIFT_HRS[c.code] || 0;
+        var bg = c.code==='L'?'#bfdbfe':c.code==='N'?'#f5d0fe':c.code==='M'?'#a7f3d0':'#fde68a';
+        html += '<td style="background:' + bg + ';font-weight:bold;">' + SHIFT_TXT[c.code] + '</td>';
+      } else if (c.type === 'rest') {
+        tR++;
+        html += '<td style="background:#e2e8f0;font-size:9px;">ر ' + esc(c.label) + '</td>';
+      } else if (c.type === 'hatch') {
+        html += '<td style="background:#cbd5e1;">///</td>';
+      } else {
+        html += '<td></td>';
+      }
+    }
+    html += '<td><b>' + tH + '</b></td></tr>';
+  }
+  html += '</table></body></html>';
+  downloadFile(html, 'roster_' + state.month + '_' + state.year + '.doc', 'application/msword;charset=utf-8;');
+}
+
+function syncInputsFromState() {
+  document.getElementById('selMonth').value = String(state.month);
+  document.getElementById('selYear').value = String(state.year);
+  document.getElementById('inpHospital').value = state.hospital || '';
+  document.getElementById('inpDept').value = state.dept || '';
+}
+
+function bindEvents() {
+  document.getElementById('selMonth').addEventListener('change', function() {
+    state.month = parseInt(this.value, 10) || 1;
+    safeSave();
+    render();
+  });
+
+  document.getElementById('selYear').addEventListener('change', function() {
+    state.year = parseInt(this.value, 10) || 2027;
+    safeSave();
+    render();
+  });
+
+  document.getElementById('inpHospital').addEventListener('input', function() {
+    state.hospital = this.value;
+    safeSave();
+  });
+
+  document.getElementById('inpDept').addEventListener('input', function() {
+    state.dept = this.value;
+    safeSave();
+  });
+
+  document.getElementById('btnAddNurse').addEventListener('click', openAddNurse);
+  document.getElementById('btnHolidays').addEventListener('click', openHolidays);
+  document.getElementById('btnWeekly').addEventListener('click', openWeeklyPicker);
+  var rotateEnabled = true;
+  var pageStyleEl = document.getElementById('dynamicPageStyle');
+  function applyPageOrientation() {
+    document.body.className = rotateEnabled ? 'print-rotated' : '';
+    if (pageStyleEl) {
+      pageStyleEl.innerHTML = rotateEnabled
+        ? '@media print { @page { size: A4 landscape; margin: 4mm; } }'
+        : '@media print { @page { size: A4 portrait; margin: 5mm; } }';
+    }
+    var btnRot = document.getElementById('btnRotatePrint');
+    if (btnRot) {
+      btnRot.innerText = rotateEnabled ? 'تدوير للطباعة الأفقية: مفعل' : 'تدوير للطباعة الأفقية: معطل';
+    }
+  }
+  applyPageOrientation();
+  document.getElementById('btnRotatePrint').addEventListener('click', function() {
+    rotateEnabled = !rotateEnabled;
+    applyPageOrientation();
+    toast(rotateEnabled ? 'تم تفعيل الطباعة الأفقية (بالعرض)' : 'تم التحويل للطباعة الرأسية (بالطول)');
+  });
+  window.addEventListener('beforeprint', function() {
+    applyPageOrientation();
+    var stage = document.getElementById('printStage');
+    if (stage) {
+      stage.style.transform = 'none';
+      stage.style.zoom = '1';
+      var pageWidthPx = rotateEnabled ? 1080 : 740;
+      var actualWidthPx = stage.scrollWidth;
+      if (actualWidthPx > pageWidthPx) {
+        var ratio = (pageWidthPx / actualWidthPx).toFixed(3);
+        stage.style.zoom = ratio;
+      }
+    }
+  });
+  window.addEventListener('afterprint', function() {
+    var stage = document.getElementById('printStage');
+    if (stage) {
+      stage.style.zoom = '';
+      stage.style.transform = '';
+    }
+  });
+  document.getElementById('btnPrint').addEventListener('click', function() { window.print(); });
+  document.getElementById('btnCsv').addEventListener('click', exportExcel);
+  document.getElementById('btnDoc').addEventListener('click', exportWord);
+  document.getElementById('btnReset').addEventListener('click', resetSamples);
+
+  document.getElementById('btnCancelAdd').addEventListener('click', function() { closeModal('mAddNurse'); });
+  document.getElementById('btnConfirmAdd').addEventListener('click', confirmAddNurse);
+  document.getElementById('btnCancelEdit').addEventListener('click', function() { closeModal('mEditNurse'); });
+  document.getElementById('btnConfirmEdit').addEventListener('click', confirmEditNurse);
+  document.getElementById('editNurseName').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); confirmEditNurse(); }
+  });
+
+  document.getElementById('btnShiftL').addEventListener('click', function() { setCellShift('L'); });
+  document.getElementById('btnShiftN').addEventListener('click', function() { setCellShift('N'); });
+  document.getElementById('btnShiftM').addEventListener('click', function() { setCellShift('M'); });
+  document.getElementById('btnShiftE').addEventListener('click', function() { setCellShift('E'); });
+  document.getElementById('btnShiftClear').addEventListener('click', function() { setCellShift(''); });
+  document.getElementById('btnClearManualRest').addEventListener('click', clearManualRest);
+  document.getElementById('btnApplyManualRest').addEventListener('click', applyManualRest);
+  document.getElementById('btnCloseCell').addEventListener('click', function() { closeModal('mCell'); });
+
+  document.getElementById('btnClearHol').addEventListener('click', clearHolidays);
+  document.getElementById('btnCloseHol').addEventListener('click', function() { closeModal('mHolidays'); });
+
+  document.getElementById('btnCloseWeekly').addEventListener('click', function() { closeModal('mWeekly'); });
+  document.getElementById('btnApplyWeekly').addEventListener('click', applyWeeklyPattern);
+
+  document.addEventListener('click', function(e) {
+    var target = e.target;
+    while (target && target !== document) {
+      if (target.classList) {
+        if (target.classList.contains('js-cell')) {
+          openCell(target.getAttribute('data-nid'), target.getAttribute('data-day'));
+          return;
+        }
+        if (target.classList.contains('js-edit-nurse')) {
+          openEditNurse(target.getAttribute('data-nid'));
+          return;
+        }
+        if (target.classList.contains('js-wk-nurse')) {
+          openWeeklyFor(target.getAttribute('data-nid'));
+          return;
+        }
+        if (target.classList.contains('js-del-nurse')) {
+          delNurse(target.getAttribute('data-nid'));
+          return;
+        }
+        if (target.classList.contains('js-hol-day')) {
+          toggleHol(parseInt(target.getAttribute('data-day'), 10));
+          return;
+        }
+      }
+      target = target.parentNode;
+    }
+  });
+}
+
+(function startApp() {
+  state = safeLoad() || defaultState();
+  syncInputsFromState();
+  bindEvents();
+  render();
+})();
+</script>
+</body>
+</html>
